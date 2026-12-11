@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: find moodle -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  publisher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install .
+      - run: coursesync --root example check
+      - run: coursesync --root example sync --dry-run
+      - run: coursesync --root example build --out build/example.md
+      - run: coursesync --root example build --section basics --out build/basics.md

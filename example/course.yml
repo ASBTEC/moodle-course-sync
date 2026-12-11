@@ -1,0 +1,24 @@
+# Minimal course used by this repository's CI.
+name: Example course
+moodle_url: https://moodle.example.org
+courseid: 1
+idprefix: ex-
+orphans: hide
+lang: en
+edit_url: https://github.com/ASBTEC/moodle-course-sync/edit/master/example/
+repo_url: https://github.com/ASBTEC/moodle-course-sync
+texts:
+  doc_title: Documentation
+  edit_footer: Generated from <a href="{url}">GitHub</a>. Do not edit it in Moodle.
+  document_notice: Generated from {repo}. Do not edit it.
+  resources_heading: Resources
+
+sections:
+  - key: general
+    position: 0
+    name: Welcome
+    summary_file: content/general/index.md
+  - key: basics
+    position: 1
+    name: Basics
+    summary: First steps.

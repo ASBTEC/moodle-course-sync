@@ -1,0 +1,91 @@
+# Reusable workflow: validate a content repository and publish it to its Moodle course.
+#
+# Caller (in the content repository):
+#
+#   jobs:
+#     publish:
+#       uses: ASBTEC/moodle-course-sync/.github/workflows/publish.yml@v1
+#       with:
+#         document-name: welcome-pack
+#         moodle-course-id: ${{ vars.MOODLE_COURSE_ID }}
+#       secrets: inherit          # MOODLE_TOKEN, from the caller's 'moodle' environment
+name: Publish course
+
+on:
+  workflow_call:
+    inputs:
+      coursesync-ref:
+        description: Tag or branch of ASBTEC/moodle-course-sync to install the publisher from
+        type: string
+        default: v1
+      document-name:
+        description: Name of the combined document artifact (and of its files)
+        type: string
+        default: course
+      moodle-course-id:
+        description: Moodle course id (overrides course.yml)
+        type: string
+        default: ''
+      sync:
+        description: Publish to Moodle (otherwise only check and dry-run)
+        type: boolean
+        default: true
+    secrets:
+      MOODLE_TOKEN:
+        required: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install "git+https://github.com/ASBTEC/moodle-course-sync@${{ inputs.coursesync-ref }}"
+      - run: coursesync check
+      - run: coursesync sync --dry-run
+        env:
+          MOODLE_COURSE_ID: ${{ inputs.moodle-course-id }}
+
+  sync-moodle:
+    needs: check
+    if: inputs.sync && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: moodle
+    concurrency:
+      group: coursesync-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install "git+https://github.com/ASBTEC/moodle-course-sync@${{ inputs.coursesync-ref }}"
+      - name: Sync to Moodle
+        run: |
+          if [ -z "$MOODLE_TOKEN" ]; then
+            echo "::warning::MOODLE_TOKEN is not configured in the 'moodle' environment; skipping sync."
+            exit 0
+          fi
+          coursesync sync
+        env:
+          MOODLE_TOKEN: ${{ secrets.MOODLE_TOKEN }}
+          MOODLE_COURSE_ID: ${{ inputs.moodle-course-id }}
+
+  build-document:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install "git+https://github.com/ASBTEC/moodle-course-sync@${{ inputs.coursesync-ref }}"
+      - run: sudo apt-get update && sudo apt-get install -y pandoc
+      - run: coursesync build --out "build/${{ inputs.document-name }}.md"
+      - run: |
+          cd build
+          pandoc "${{ inputs.document-name }}.md" -o "${{ inputs.document-name }}.docx"
+          pandoc "${{ inputs.document-name }}.md" -s --embed-resources -o "${{ inputs.document-name }}.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.document-name }}-document
+          path: build/${{ inputs.document-name }}.*
