@@ -128,6 +128,19 @@ coursesync build --section tasques --out build/tasques.md   # one section (e.g. 
    a token (optionally limited by IP). Store it as `MOODLE_TOKEN` in the repository's `moodle` environment.
 6. **Course.** Create the course, turn on completion tracking, and set its id as `MOODLE_COURSE_ID`.
 
+## Enrolling everyone from an email domain (optional)
+
+`moodle/local/domaincohort` is a separate, independent plugin (`local_domaincohort`). When a user logs in with an
+address of a configured domain, it adds them to a cohort. Moodle's *Cohort sync* enrolment then enrols them in every
+course that uses that cohort, so new SSO accounts get the course on their first login.
+
+1. Install the plugin from a ZIP of `moodle/local/domaincohort`.
+2. Create a system cohort, then set the domains and the cohort in *Site administration → Plugins → Local plugins →
+   Cohort by email domain*.
+3. In the course, add the *Cohort sync* enrolment method with that cohort and the *Student* role.
+
+Existing users join at their next login. Users are never removed from the cohort automatically.
+
 ## Web services
 
 | Function | What it does |
