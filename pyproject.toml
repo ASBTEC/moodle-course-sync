@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coursesync"
-version = "1.0.0"
+version = "1.0.1"
 description = "Publish a repository of Markdown files as a Moodle course (with the local_coursesync plugin)."
 readme = "README.md"
 requires-python = ">=3.10"

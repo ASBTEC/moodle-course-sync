@@ -370,6 +370,8 @@ def cmd_sync(args) -> int:
         if dry:
             print(f"[dry-run] order section {section.position}: {ids}")
             continue
+        if not ids:
+            continue  # nothing to order, and REST cannot send an empty list (the parameter would be missing)
         # Section numbers can shift when sections are created, so ask for the current one again.
         sectionnum = moodle.call(WS + "ensure_section", courseid=courseid, position=section.position,
                                  name=section.name, summary=summary)["sectionnum"]
