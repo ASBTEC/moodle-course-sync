@@ -121,7 +121,8 @@ coursesync build --section tasques --out build/tasques.md   # one section (e.g. 
    *Site administration → Plugins → Install plugins*, or copy it to `public/local/coursesync` and run
    `php admin/cli/upgrade.php`.
 3. **Web services.** Enable web services and the REST protocol.
-4. **Service user per content repository.** Create a user (authentication *No login*), give it the *Teacher* (editing)
+4. **Service user per content repository.** Create a user (authentication *Web services authentication*, not *No login*, which Moodle
+   rejects for web services; leave *Force password change* off), give it the *Teacher* (editing)
    role **only in that repository's course**, and a system role with `webservice/rest:use`. One user per repository
    means a leaked token only exposes one course.
 5. **Token.** In the predefined service *Course sync from repositories* (`coursesync`), authorise the user and create
